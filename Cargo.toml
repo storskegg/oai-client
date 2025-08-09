@@ -30,6 +30,7 @@ tracing = { version = "0.1.40", optional = true }
 send_wrapper = "0.6.0"
 
 [features]
+#default = ["hydrate", "ssr"]
 hydrate = ["leptos/hydrate"]
 ssr = [
     "dep:actix-files",
