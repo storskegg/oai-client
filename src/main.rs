@@ -3,8 +3,8 @@ mod counters;
 use crate::counters::*;
 use actix_files::Files;
 use actix_web::*;
-use leptos_actix::{generate_route_list, LeptosRoutes};
 use leptos::prelude::*;
+use leptos_actix::{LeptosRoutes, generate_route_list};
 use std::env;
 
 const BUILD_VERSION: &str = env!("BUILD_SEMVER");
@@ -54,12 +54,13 @@ async fn main() -> std::io::Result<()> {
                             </body>
                         </html>
                     }
-                }})
+                }
+            })
             .service(Files::new("/", site_root.as_ref()))
     })
-        .bind(&addr)?
-        .run()
-        .await
+    .bind(&addr)?
+    .run()
+    .await
 }
 
 #[get("/api/events")]
@@ -67,15 +68,14 @@ async fn counter_events() -> impl Responder {
     use crate::counters::ssr_imports::*;
     use futures::StreamExt;
 
-    let stream = futures::stream::once(async {
-        crate::counters::get_server_count().await.unwrap_or(0)
-    })
-        .chain(COUNT_CHANNEL.clone())
-        .map(|value| {
-            Ok(web::Bytes::from(format!(
-                "event: message\ndata: {value}\n\n"
-            ))) as Result<web::Bytes>
-        });
+    let stream =
+        futures::stream::once(async { crate::counters::get_server_count().await.unwrap_or(0) })
+            .chain(COUNT_CHANNEL.clone())
+            .map(|value| {
+                Ok(web::Bytes::from(format!(
+                    "event: message\ndata: {value}\n\n"
+                ))) as Result<web::Bytes>
+            });
     HttpResponse::Ok()
         .insert_header(("Content-Type", "text/event-stream"))
         .streaming(stream)

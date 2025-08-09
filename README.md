@@ -20,3 +20,11 @@ The goal for this project is to learn or improve upon the following:
 
 None of this will look like amazing Rust. I'm very new to this, coming from Go and C/C++, so don't expect highly
 idiomatic or optimized code.
+
+If you see a `cargo-make` directory, and it's contains bazillions of files, chances are that they're copied directly out
+of the [Leptos repository](https://github.com/leptos-rs/leptos/tree/main/examples/cargo-make).
+
+## Credits
+
+- [Leptos Examples](https://github.com/leptos-rs/leptos/tree/main/examples)
+

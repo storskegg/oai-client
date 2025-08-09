@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_router::{
-    components::{FlatRoutes, Route, Router, A},
     StaticSegment,
+    components::{A, FlatRoutes, Route, Router},
 };
 #[cfg(feature = "ssr")]
 use tracing::instrument;
@@ -9,8 +9,8 @@ use tracing::instrument;
 #[cfg(feature = "ssr")]
 pub mod ssr_imports {
     pub use broadcaster::BroadcastChannel;
-    pub use std::sync::atomic::{AtomicI32, Ordering};
     use std::sync::LazyLock;
+    pub use std::sync::atomic::{AtomicI32, Ordering};
 
     pub static COUNT: AtomicI32 = AtomicI32::new(0);
 
@@ -28,10 +28,7 @@ pub async fn get_server_count() -> Result<i32, ServerFnError> {
 
 #[server]
 #[cfg_attr(feature = "ssr", instrument)]
-pub async fn adjust_server_count(
-    delta: i32,
-    msg: String,
-) -> Result<i32, ServerFnError> {
+pub async fn adjust_server_count(delta: i32, msg: String) -> Result<i32, ServerFnError> {
     use ssr_imports::*;
 
     let new = COUNT.load(Ordering::Relaxed) + delta;
@@ -181,10 +178,8 @@ pub fn FormCounter() -> impl IntoView {
 // This is the primitive pattern for live chat, collaborative editing, etc.
 #[component]
 pub fn MultiuserCounter() -> impl IntoView {
-    let dec =
-        Action::new(|_: &()| adjust_server_count(-1, "dec dec goose".into()));
-    let inc =
-        Action::new(|_: &()| adjust_server_count(1, "inc inc moose".into()));
+    let dec = Action::new(|_: &()| adjust_server_count(-1, "dec dec goose".into()));
+    let inc = Action::new(|_: &()| adjust_server_count(1, "inc inc moose".into()));
     let clear = Action::new(|_: &()| clear_server_count());
 
     #[cfg(not(feature = "ssr"))]
@@ -196,19 +191,12 @@ pub fn MultiuserCounter() -> impl IntoView {
             gloo_net::eventsource::futures::EventSource::new("/api/events")
                 .expect("couldn't connect to SSE stream"),
         );
-        let s = ReadSignal::from_stream_unsync(
-            source
-                .subscribe("message")
-                .unwrap()
-                .map(|value| match value {
-                    Ok(value) => value
-                        .1
-                        .data()
-                        .as_string()
-                        .expect("expected string value"),
-                    Err(_) => "0".to_string(),
-                }),
-        );
+        let s = ReadSignal::from_stream_unsync(source.subscribe("message").unwrap().map(|value| {
+            match value {
+                Ok(value) => value.1.data().as_string().expect("expected string value"),
+                Err(_) => "0".to_string(),
+            }
+        }));
 
         on_cleanup(move || source.take().close());
         s
